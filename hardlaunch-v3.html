@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardlaunch — Community as a Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --blush: #FFE8F0;
+  --blush-mid: #FFCFE1;
+  --blush-deep: #FFB3CE;
+  --orange: #FF6B00;
+  --pink: #FF0080;
+  --hot: #FF2D78;
+  --grad: linear-gradient(135deg, #FF6B00 0%, #FF0080 100%);
+  --grad-soft: linear-gradient(135deg, #FFD6E7 0%, #FFE8C0 100%);
+  --ink: #1A0A2E;
+  --ink-mid: #4A2060;
+  --ink-light: #8B5E8E;
+  --white: #FFFFFF;
+  --card: #FFFFFF;
+  --radius: 20px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--blush);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--grad);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transition: transform 0.15s ease;
+  transform: translate(-50%, -50%);
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 2px solid rgba(255,0,128,0.35);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transition: transform 0.35s ease, width 0.3s, height 0.3s, border-color 0.3s;
+  transform: translate(-50%, -50%);
+}
+body.hovering #cursor { transform: translate(-50%,-50%) scale(2); }
+body.hovering #cursor-ring { width: 52px; height: 52px; border-color: rgba(255,0,128,0.6); }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 56px;
+  background: rgba(255,232,240,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,0,128,0.1);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px; letter-spacing: 3px;
+  background: var(--grad); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+}
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a {
+  color: var(--ink-mid); text-decoration: none;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.3px;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px;
+  background: var(--grad); transform: scaleX(0); transition: transform 0.25s; transform-origin: left;
+}
+.nav-links a:hover { color: var(--hot); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.btn-grad {
+  background: var(--grad); color: #fff; border: none;
+  padding: 11px 26px; border-radius: 100px;
+  font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 13px;
+  letter-spacing: 0.5px; cursor: pointer; text-decoration: none; display: inline-block;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(255,0,128,0.3);
+}
+.btn-grad:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 32px rgba(255,0,128,0.45); }
+
+/* ── FLOATING PARTICLES ── */
+.particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.particle {
+  position: absolute; border-radius: 50%;
+  animation: float linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 120px 56px 80px; text-align: center; position: relative; overflow: hidden;
+}
+.hero-blob1 {
+  position: absolute; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,107,0,0.15), transparent 70%);
+  top: -100px; right: -100px; border-radius: 50%;
+  animation: blobmove 8s ease-in-out infinite alternate;
+}
+.hero-blob2 {
+  position: absolute; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(255,0,128,0.12), transparent 70%);
+  bottom: -80px; left: -80px; border-radius: 50%;
+  animation: blobmove 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes blobmove {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(40px,30px) scale(1.1); }
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 860px; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--white); border: 1.5px solid var(--blush-deep);
+  border-radius: 100px; padding: 7px 18px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--hot); margin-bottom: 36px;
+  box-shadow: 0 4px 16px rgba(255,0,128,0.1);
+  animation: badgepop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+}
+@keyframes badgepop {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.badge-dot {
+  width: 8px; height: 8px; background: var(--grad); border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.6);opacity:0.6;} }
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 11vw, 130px); line-height: 0.9;
+  letter-spacing: 2px; color: var(--ink);
+  animation: herotitle 0.9s cubic-bezier(0.22,1,0.36,1) 0.5s both;
+}
+@keyframes herotitle {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.hero h1 .grad-text {
+  background: var(--grad); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+}
+/* Strikethrough word */
+.hero h1 .strike {
+  position: relative; display: inline-block;
+}
+.hero h1 .strike::after {
+  content: '';
+  position: absolute; left: -4px; right: -4px; top: 50%;
+  height: 6px; background: var(--grad); border-radius: 3px;
+  transform: rotate(-2deg) translateY(-50%);
+  animation: strikeIn 0.5s ease 1.5s both;
+}
+@keyframes strikeIn {
+  from { transform: rotate(-2deg) translateY(-50%) scaleX(0); }
+  to { transform: rotate(-2deg) translateY(-50%) scaleX(1); }
+}
+
+.hero-sub {
+  font-size: clamp(16px, 2vw, 19px); color: var(--ink-mid);
+  line-height: 1.65; max-width: 580px; margin: 28px auto 48px;
+  animation: herotitle 0.9s cubic-bezier(0.22,1,0.36,1) 0.7s both;
+}
+
+.hero-ctas {
+  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  animation: herotitle 0.9s cubic-bezier(0.22,1,0.36,1) 0.9s both;
+}
+.btn-outline-dark {
+  background: transparent; color: var(--ink);
+  border: 2px solid rgba(26,10,46,0.2);
+  padding: 11px 26px; border-radius: 100px;
+  font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 13px;
+  cursor: pointer; text-decoration: none; display: inline-block;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-outline-dark:hover { border-color: var(--hot); color: var(--hot); }
+
+/* ── TICKER ── */
+.ticker-wrap {
+  width: 100%; overflow: hidden;
+  background: var(--ink); padding: 14px 0;
+  position: relative; z-index: 2;
+}
+.ticker-track {
+  display: flex; gap: 0;
+  animation: ticker 28s linear infinite;
+  width: max-content;
+}
+.ticker-track span {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; letter-spacing: 3px; color: rgba(255,255,255,0.25);
+  padding: 0 32px; white-space: nowrap;
+}
+.ticker-track span.hi { color: var(--pink); }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ── BRAND QUIZ (GAMIFICATION) ── */
+.quiz-section {
+  padding: 100px 56px; background: var(--white); position: relative; overflow: hidden;
+}
+.quiz-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,180,210,0.25), transparent);
+}
+.quiz-wrap { max-width: 760px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+.section-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--hot); margin-bottom: 16px; display: block;
+}
+.quiz-wrap h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px,5vw,64px); line-height: 1; color: var(--ink); margin-bottom: 12px;
+}
+.quiz-wrap > p { color: var(--ink-light); font-size: 16px; margin-bottom: 48px; line-height: 1.6; }
+
+.quiz-card {
+  background: var(--blush); border-radius: 24px; padding: 40px;
+  border: 2px solid var(--blush-deep); position: relative;
+}
+.quiz-progress {
+  display: flex; gap: 8px; justify-content: center; margin-bottom: 32px;
+}
+.qp-dot {
+  height: 6px; border-radius: 3px; background: var(--blush-deep);
+  transition: background 0.3s, width 0.4s;
+  width: 24px;
+}
+.qp-dot.active { background: var(--grad); width: 40px; }
+.qp-dot.done { background: var(--hot); }
+
+.quiz-q {
+  font-size: 20px; font-weight: 800; color: var(--ink);
+  margin-bottom: 28px; line-height: 1.4;
+}
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quiz-opt {
+  background: var(--white); border: 2px solid var(--blush-deep);
+  border-radius: 14px; padding: 16px 20px; cursor: pointer;
+  font-size: 15px; font-weight: 600; color: var(--ink-mid);
+  text-align: left; transition: all 0.2s; position: relative; overflow: hidden;
+}
+.quiz-opt:hover { border-color: var(--hot); color: var(--hot); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,0,128,0.12); }
+.quiz-opt.selected { border-color: var(--hot); background: linear-gradient(135deg, #fff5f9, #fff); color: var(--hot); box-shadow: 0 8px 24px rgba(255,0,128,0.18); }
+.quiz-opt .opt-emoji { font-size: 22px; display: block; margin-bottom: 6px; }
+
+.quiz-result {
+  display: none; text-align: center;
+}
+.quiz-result.show { display: block; animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn { from{transform:scale(0.8);opacity:0;} to{transform:scale(1);opacity:1;} }
+.result-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
+.result-type { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--ink); margin-bottom: 8px; }
+.result-desc { color: var(--ink-mid); font-size: 16px; line-height: 1.6; margin-bottom: 24px; }
+
+.quiz-score-bar {
+  height: 8px; background: var(--blush-deep); border-radius: 4px; margin-bottom: 8px; overflow: hidden;
+}
+.quiz-score-fill {
+  height: 100%; background: var(--grad); border-radius: 4px;
+  width: 0%; transition: width 1.2s cubic-bezier(0.22,1,0.36,1) 0.3s;
+}
+.quiz-score-label { font-size: 13px; color: var(--ink-light); margin-bottom: 28px; }
+
+/* ── PROBLEM ── */
+.problem {
+  padding: 100px 56px; background: var(--blush);
+  position: relative;
+}
+.problem-header { text-align: center; margin-bottom: 64px; }
+.problem-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px,6vw,72px); line-height:1; color:var(--ink); }
+.problem-header p { color: var(--ink-light); font-size: 17px; max-width: 480px; margin: 16px auto 0; line-height: 1.6; }
+
+.problem-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; max-width: 1100px; margin: 0 auto; }
+
+.p-card {
+  background: var(--white); border-radius: var(--radius); padding: 40px 32px;
+  border: 2px solid transparent; transition: all 0.35s; cursor: default;
+  position: relative; overflow: hidden;
+}
+.p-card:hover { transform: translateY(-8px) rotate(-0.5deg); border-color: var(--blush-deep); box-shadow: 0 20px 60px rgba(255,0,128,0.12); }
+.p-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--grad); transform: scaleX(0); transition: transform 0.35s; transform-origin: left;
+}
+.p-card:hover::before { transform: scaleX(1); }
+.p-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+.p-stat { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height:1; background: var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom: 8px; }
+.p-card h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+.p-card p { font-size: 14px; color: var(--ink-light); line-height: 1.65; }
+
+/* ── COMMUNITY COUNTER (GAMIFICATION) ── */
+.counter-band {
+  background: var(--ink); padding: 72px 56px; text-align: center; position: relative; overflow: hidden;
+}
+.counter-band::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(255,0,128,0.1), transparent);
+}
+.counter-band h3 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px,5vw,56px); color: rgba(255,255,255,0.5); margin-bottom: 20px; letter-spacing: 2px; position: relative; z-index:1; }
+.counters { display: flex; gap: 60px; justify-content: center; flex-wrap: wrap; position: relative; z-index:1; }
+.counter-item { text-align: center; }
+.counter-num {
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px,8vw,88px); line-height:1;
+  background: var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  display: block;
+}
+.counter-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+/* live community ticker */
+.live-band {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 40px;
+  position: relative; z-index:1;
+}
+.live-dot { width: 10px; height: 10px; background: #4ADE80; border-radius: 50%; animation: pulse 1.5s infinite; }
+.live-text { color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 600; }
+.live-count { color: #4ADE80; font-weight: 800; font-size: 14px; }
+
+/* ── SERVICES — tilt cards ── */
+.services { padding: 100px 56px; background: var(--white); }
+.services-header { text-align: center; margin-bottom: 64px; }
+.services-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px,6vw,72px); color: var(--ink); }
+.services-header p { color: var(--ink-light); font-size: 17px; max-width: 440px; margin: 16px auto 0; line-height: 1.6; }
+
+.services-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+
+.s-card {
+  border-radius: 24px; padding: 44px 40px; position: relative; overflow: hidden;
+  cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+  will-change: transform;
+}
+.s-card-1 { background: linear-gradient(135deg, #FFF0F5, #FFE8C0); border: 2px solid var(--blush-deep); }
+.s-card-2 { background: linear-gradient(135deg, #F0F5FF, #E8F4FF); border: 2px solid #C0D8FF; }
+.s-card-3 { background: linear-gradient(135deg, #F5FFF0, #E8FFE8); border: 2px solid #C0EFC0; }
+.s-card-4 { background: linear-gradient(135deg, #FFF5F0, #FFE8E0); border: 2px solid #FFCAB0; }
+
+.s-tag {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 5px 14px; border-radius: 100px; margin-bottom: 20px;
+  background: rgba(255,255,255,0.7); color: var(--hot); border: 1.5px solid rgba(255,0,128,0.2);
+}
+.s-card h3 { font-size: 22px; font-weight: 900; color: var(--ink); margin-bottom: 12px; }
+.s-card p { color: var(--ink-mid); font-size: 15px; line-height: 1.65; margin-bottom: 24px; }
+.s-deliverables { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.s-deliverables li {
+  font-size: 14px; color: var(--ink-mid); display: flex; align-items: center; gap: 10px; font-weight: 500;
+}
+.s-deliverables li::before { content:'✦'; color: var(--hot); font-size: 10px; }
+
+.s-card .s-num {
+  position: absolute; bottom: 20px; right: 28px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 80px; line-height:1; opacity: 0.08; color: var(--ink);
+}
+
+/* ── HOW IT WORKS — horizontal scroll ── */
+.how { padding: 100px 56px; background: var(--blush); }
+.how-header { text-align: center; margin-bottom: 64px; }
+.how-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px,6vw,72px); color: var(--ink); }
+
+.how-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; position: relative; max-width: 1100px; margin: 0 auto; }
+.how-line {
+  position: absolute; top: 40px; left: 10%; right: 10%; height: 2px;
+  background: linear-gradient(90deg, var(--orange), var(--pink));
+  z-index: 0;
+}
+.how-step { text-align: center; padding: 0 20px; position: relative; z-index: 1; }
+.step-num {
+  width: 80px; height: 80px; border-radius: 50%; background: var(--white);
+  border: 3px solid var(--blush-deep);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: var(--ink);
+  box-shadow: 0 0 0 6px var(--blush);
+  transition: all 0.4s; cursor: pointer;
+  position: relative;
+}
+.step-num:hover, .step-num.active {
+  background: var(--grad); color: #fff;
+  border-color: transparent;
+  box-shadow: 0 0 0 6px var(--blush), 0 8px 32px rgba(255,0,128,0.35);
+  transform: scale(1.15);
+}
+.how-step h3 { font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+.how-step p { font-size: 14px; color: var(--ink-light); line-height: 1.6; }
+
+/* ── PLATFORMS — interactive toggles ── */
+.platforms { padding: 100px 56px; background: var(--white); }
+.platforms-header { text-align: center; margin-bottom: 56px; }
+.platforms-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px,6vw,72px); color: var(--ink); }
+.platforms-header p { color: var(--ink-light); font-size: 17px; max-width: 460px; margin: 16px auto 0; line-height: 1.6; }
+
+.platform-grid {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+  max-width: 900px; margin: 0 auto 48px;
+}
+.plat-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--blush); border: 2px solid var(--blush-deep);
+  border-radius: 100px; padding: 12px 24px; font-size: 15px; font-weight: 700;
+  color: var(--ink-mid); cursor: pointer; transition: all 0.25s; user-select: none;
+}
+.plat-pill:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255,0,128,0.15); }
+.plat-pill.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 6px 20px rgba(255,0,128,0.35); transform: scale(1.05); }
+.plat-pill .pemoji { font-size: 20px; }
+
+.platform-score {
+  text-align: center; padding: 28px; background: var(--blush); border-radius: 16px;
+  max-width: 500px; margin: 0 auto; border: 2px solid var(--blush-deep);
+  transition: all 0.4s;
+}
+.platform-score h4 { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+.platform-score p { color: var(--ink-light); font-size: 14px; line-height: 1.55; }
+
+/* ── WINS ── */
+.wins { padding: 100px 56px; background: var(--blush); }
+.wins-header { text-align: center; margin-bottom: 64px; }
+.wins-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px,6vw,72px); color: var(--ink); }
+.wins-header p { color: var(--ink-light); font-size: 17px; margin-top: 16px; max-width: 440px; margin-left:auto; margin-right:auto; line-height: 1.6; }
+
+.wins-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+.win-card {
+  background: var(--white); border-radius: 20px; padding: 36px 32px;
+  border: 2px solid transparent; transition: all 0.35s; cursor: pointer; position: relative;
+}
+.win-card:hover { transform: translateY(-6px); border-color: var(--blush-deep); box-shadow: 0 16px 48px rgba(255,0,128,0.1); }
+.win-brand-tag { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--hot); margin-bottom: 16px; }
+.win-quote { font-size: 16px; line-height: 1.65; color: var(--ink-mid); margin-bottom: 24px; font-style: italic; font-weight: 500; }
+.win-pill {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+  color: var(--orange); background: rgba(255,107,0,0.08);
+  border: 1.5px solid rgba(255,107,0,0.2); padding: 6px 14px; border-radius: 100px;
+}
+
+/* ── WHY ── */
+.why { padding: 100px 56px; background: var(--white); }
+.why-inner { display: grid; grid-template-columns: 1fr 1.3fr; gap: 72px; align-items: center; max-width: 1100px; margin: 0 auto; }
+.why-left h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px,5.5vw,68px); color: var(--ink); margin-bottom: 20px; line-height:1; }
+.why-left h2 em { font-style:normal; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.why-left p { color: var(--ink-light); font-size: 17px; line-height: 1.75; }
+
+.why-items { display: flex; flex-direction: column; gap: 14px; }
+.why-item {
+  background: var(--blush); border: 2px solid var(--blush-deep); border-radius: 16px; padding: 24px 28px;
+  display: flex; gap: 18px; align-items: flex-start; cursor: pointer;
+  transition: all 0.3s;
+}
+.why-item:hover { border-color: var(--hot); transform: translateX(6px); box-shadow: 0 6px 24px rgba(255,0,128,0.1); }
+.why-icon {
+  width: 40px; height: 40px; background: var(--grad); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.why-item h4 { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+.why-item p { font-size: 14px; color: var(--ink-light); line-height: 1.55; }
+
+/* ── COMMUNITY VIBES — drag match game ── */
+.game-section { padding: 100px 56px; background: var(--blush); }
+.game-wrap { max-width: 760px; margin: 0 auto; text-align: center; }
+.game-wrap h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(38px,5vw,60px); color: var(--ink); margin-bottom: 12px; }
+.game-wrap > p { color: var(--ink-light); font-size: 16px; margin-bottom: 40px; line-height: 1.6; }
+
+.match-game { background: var(--white); border-radius: 24px; padding: 40px; border: 2px solid var(--blush-deep); }
+.match-q { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 24px; }
+.match-items { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.match-chip {
+  background: var(--blush); border: 2px solid var(--blush-deep);
+  border-radius: 12px; padding: 14px 18px; font-size: 14px; font-weight: 700; color: var(--ink-mid);
+  cursor: grab; transition: all 0.2s; user-select: none; text-align: center;
+}
+.match-chip:hover { border-color: var(--hot); color: var(--hot); transform: scale(1.02); }
+.match-chip.picked { background: var(--grad); color: #fff; border-color: transparent; transform: scale(1.05); cursor: grabbing; }
+.match-chip.correct { background: linear-gradient(135deg,#d1fae5,#a7f3d0); border-color: #10b981; color: #065f46; }
+.match-chip.wrong { background: linear-gradient(135deg,#fee2e2,#fecaca); border-color: #ef4444; color: #991b1b; animation: shake 0.4s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)}
+}
+
+.match-feedback { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.match-msg { font-size: 15px; font-weight: 700; color: var(--hot); opacity: 0; transition: opacity 0.3s; }
+.match-msg.show { opacity: 1; }
+
+.match-score-row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.score-heart { font-size: 22px; transition: all 0.3s; filter: grayscale(1); }
+.score-heart.on { filter: grayscale(0); animation: heartpop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes heartpop { from{transform:scale(0.5)} to{transform:scale(1)} }
+
+/* ── CTA ── */
+.cta-section {
+  padding: 120px 56px; background: var(--ink); text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255,0,128,0.12), transparent);
+}
+.cta-section h2 {
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px,9vw,110px);
+  line-height: 0.9; letter-spacing: 2px; color: #fff; margin-bottom: 24px;
+  position: relative; z-index:1;
+}
+.cta-section h2 .grad-text { background: var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.cta-section p { font-size: 18px; color: rgba(255,255,255,0.55); max-width: 480px; margin: 0 auto 48px; line-height: 1.65; position: relative; z-index:1; }
+
+.cta-card {
+  background: var(--white); border-radius: 24px; padding: 48px;
+  max-width: 560px; margin: 0 auto; position: relative; z-index:1;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+}
+.cta-card h3 { font-size: 24px; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
+.cta-card p { color: var(--ink-light); font-size: 15px; margin-bottom: 28px; line-height: 1.55; }
+.cta-perks { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; text-align: left; }
+.cta-perk { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--ink-mid); }
+.cta-perk-dot { width: 22px; height: 22px; background: var(--grad); border-radius: 50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; flex-shrink:0; }
+
+/* ── FOOTER ── */
+footer {
+  background: #0D0618; padding: 56px;
+}
+.footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+}
+.footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 3px; background: var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.footer-tag { color: rgba(255,255,255,0.25); font-size: 13px; margin-top: 4px; }
+.footer-links { display: flex; gap: 28px; }
+.footer-links a { color: rgba(255,255,255,0.35); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+.footer-links a:hover { color: #fff; }
+.footer-copy { color: rgba(255,255,255,0.15); font-size: 12px; text-align:center; margin-top: 36px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); max-width: 1100px; margin-left:auto; margin-right:auto; }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(32px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal.d1{transition-delay:0.08s} .reveal.d2{transition-delay:0.16s}
+.reveal.d3{transition-delay:0.24s} .reveal.d4{transition-delay:0.32s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:16px 20px;}
+  .nav-links{display:none;}
+  section,.hero,.quiz-section,.problem,.counter-band,.services,.how,.platforms,.wins,.why,.game-section,.cta-section,.why{padding:64px 20px;}
+  footer{padding:40px 20px;}
+  .problem-cards,.services-grid,.wins-grid,.why-inner{grid-template-columns:1fr;}
+  .how-steps{grid-template-columns:repeat(2,1fr);gap:32px;}
+  .how-line{display:none;}
+  .quiz-options,.match-items{grid-template-columns:1fr;}
+  .counters{gap:32px;}
+  .footer-inner{flex-direction:column; align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HARDLAUNCH</div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#how">Process</a>
+    <a href="#wins">Wins</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#contact" class="btn-grad">Book a Call</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-blob1"></div>
+  <div class="hero-blob2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Community as a Service · CaaS
+    </div>
+    <h1>
+      <span class="strike">CONTENT</span><br>
+      IS <span class="grad-text">DEAD.</span><br>
+      COMMUNITY<br>
+      IS YOUR <span class="grad-text">MOAT.</span>
+    </h1>
+    <p class="hero-sub">D2C brands that win don't post harder — they build tighter. Hardlaunch turns your customers into your loudest marketing channel.</p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-grad">Book a Discovery Call →</a>
+      <a href="#quiz" class="btn-outline-dark">Find Your Community Type ↓</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker">
+    <span>COMMUNITY FIRST</span><span class="hi">★</span>
+    <span>OWN YOUR AUDIENCE</span><span class="hi">★</span>
+    <span>LOYAL BEATS LARGE</span><span class="hi">★</span>
+    <span>DISTRIBUTION IS DEAD</span><span class="hi">★</span>
+    <span>BUILD THE MOAT</span><span class="hi">★</span>
+    <span>CAAS NOT SAAS</span><span class="hi">★</span>
+    <span>COMMUNITY FIRST</span><span class="hi">★</span>
+    <span>OWN YOUR AUDIENCE</span><span class="hi">★</span>
+    <span>LOYAL BEATS LARGE</span><span class="hi">★</span>
+    <span>DISTRIBUTION IS DEAD</span><span class="hi">★</span>
+    <span>BUILD THE MOAT</span><span class="hi">★</span>
+    <span>CAAS NOT SAAS</span><span class="hi">★</span>
+  </div>
+</div>
+
+<!-- BRAND QUIZ -->
+<section class="quiz-section" id="quiz">
+  <div class="quiz-wrap">
+    <span class="section-label">🎮 2-min brand quiz</span>
+    <h2>What Kind of Community Does Your Brand Need?</h2>
+    <p>Answer 4 quick questions and we'll tell you exactly what type of community will unlock your growth.</p>
+
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-result" id="quizResult">
+        <span class="result-emoji" id="resultEmoji"></span>
+        <div class="result-type" id="resultType"></div>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="quiz-score-bar"><div class="quiz-score-fill" id="scoreFill"></div></div>
+        <div class="quiz-score-label" id="scoreLabel"></div>
+        <a href="#contact" class="btn-grad">Build This Community →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="problem-header reveal">
+    <span class="section-label">The Reality</span>
+    <h2>Content isn't working like it used to.</h2>
+    <p>Your audience is drowning in posts. The brands winning today are the ones they actually belong to.</p>
+  </div>
+  <div class="problem-cards">
+    <div class="p-card reveal d1">
+      <span class="p-icon">📉</span>
+      <div class="p-stat">↓93%</div>
+      <h3>Organic reach collapsed</h3>
+      <p>Algorithms owe you nothing. You can have 50k followers and crickets on every post.</p>
+    </div>
+    <div class="p-card reveal d2">
+      <span class="p-icon">🔄</span>
+      <div class="p-stat">3×</div>
+      <h3>Effort. Half the return.</h3>
+      <p>Content volume doubled in 2 years. Engagement halved. More posting = diminishing returns.</p>
+    </div>
+    <div class="p-card reveal d3">
+      <span class="p-icon">💸</span>
+      <div class="p-stat">↑CAC</div>
+      <h3>Ads cost more every quarter</h3>
+      <p>Brands with loyal communities don't need to rent attention. They own it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTER BAND -->
+<div class="counter-band">
+  <h3>Communities we've activated</h3>
+  <div class="counters">
+    <div class="counter-item">
+      <span class="counter-num" data-target="12">0</span>
+      <div class="counter-label">Brands launched</div>
+    </div>
+    <div class="counter-item">
+      <span class="counter-num" data-target="4800">0</span>
+      <div class="counter-label">Community members</div>
+    </div>
+    <div class="counter-item">
+      <span class="counter-num" data-target="68">0</span>
+      <div class="counter-label">Avg. engagement %</div>
+    </div>
+    <div class="counter-item">
+      <span class="counter-num" data-target="3">0</span>
+      <div class="counter-label">Weeks avg. to launch</div>
+    </div>
+  </div>
+  <div class="live-band">
+    <div class="live-dot"></div>
+    <span class="live-text">Members active right now across all communities:&nbsp;</span>
+    <span class="live-count" id="liveCount">147</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header reveal">
+    <span class="section-label">What We Do</span>
+    <h2>Four ways to build your moat.</h2>
+    <p>From strategy sprint to full embedded partner — we work the way your brand needs.</p>
+  </div>
+  <div class="services-grid">
+    <div class="s-card s-card-1 reveal d1" data-tilt>
+      <span class="s-tag">Sprint + Retainer</span>
+      <div class="s-num">01</div>
+      <h3>Community Strategy</h3>
+      <p>Before we build anything, we map everything — platform, audience, positioning, and your 90-day roadmap.</p>
+      <ul class="s-deliverables">
+        <li>Audience & competitor audit</li>
+        <li>Platform recommendation</li>
+        <li>Community tone of voice</li>
+        <li>90-day growth roadmap</li>
+      </ul>
+    </div>
+    <div class="s-card s-card-2 reveal d2" data-tilt>
+      <span class="s-tag">Retainer</span>
+      <div class="s-num">02</div>
+      <h3>Building & Management</h3>
+      <p>We set it up, run it, grow it. Discord, WhatsApp, Telegram, Instagram — wherever your people are.</p>
+      <ul class="s-deliverables">
+        <li>Platform setup & onboarding</li>
+        <li>Day-to-day moderation</li>
+        <li>Member growth campaigns</li>
+        <li>Monthly health reports</li>
+      </ul>
+    </div>
+    <div class="s-card s-card-3 reveal d3" data-tilt>
+      <span class="s-tag">Retainer</span>
+      <div class="s-num">03</div>
+      <h3>Engagement Programmes</h3>
+      <p>Communities die without rituals. We design challenges, ambassador programmes, and drops that keep members obsessed.</p>
+      <ul class="s-deliverables">
+        <li>Weekly rituals & events</li>
+        <li>Ambassador programmes</li>
+        <li>Exclusive drops & early access</li>
+        <li>Gamification mechanics</li>
+      </ul>
+    </div>
+    <div class="s-card s-card-4 reveal d4" data-tilt>
+      <span class="s-tag">Sprint</span>
+      <div class="s-num">04</div>
+      <h3>Brand Playbooks</h3>
+      <p>A custom community playbook your team can run — or we can. Strategy, calendar, and full handoff support.</p>
+      <ul class="s-deliverables">
+        <li>Full strategy document</li>
+        <li>Platform-specific guides</li>
+        <li>6-month engagement calendar</li>
+        <li>Handoff & training support</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-header reveal">
+    <span class="section-label">The Process</span>
+    <h2>Zero to community in weeks.</h2>
+  </div>
+  <div class="how-steps">
+    <div class="how-line"></div>
+    <div class="how-step reveal d1">
+      <div class="step-num">1</div>
+      <h3>Discovery Call</h3>
+      <p>30 minutes. No pitch decks. We learn your brand, audience, and goals.</p>
+    </div>
+    <div class="how-step reveal d2">
+      <div class="step-num">2</div>
+      <h3>Audit & Strategy</h3>
+      <p>We map the opportunity and hand you a custom community playbook.</p>
+    </div>
+    <div class="how-step reveal d3">
+      <div class="step-num">3</div>
+      <h3>Build & Launch</h3>
+      <p>We set up and launch your community with the right onboarding flow.</p>
+    </div>
+    <div class="how-step reveal d4">
+      <div class="step-num">4</div>
+      <h3>Grow & Compound</h3>
+      <p>Ongoing management, engagement rituals, and monthly reporting.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="platforms" id="platforms">
+  <div class="platforms-header reveal">
+    <span class="section-label">Platforms</span>
+    <h2>Pick your channels.</h2>
+    <p>Toggle the platforms that feel right for your brand — we'll tell you what fits.</p>
+  </div>
+  <div class="platform-grid" id="platGrid">
+    <div class="plat-pill" data-plat="whatsapp"><span class="pemoji">💬</span> WhatsApp</div>
+    <div class="plat-pill" data-plat="telegram"><span class="pemoji">📱</span> Telegram</div>
+    <div class="plat-pill" data-plat="discord"><span class="pemoji">🎮</span> Discord</div>
+    <div class="plat-pill" data-plat="instagram"><span class="pemoji">📸</span> Instagram</div>
+    <div class="plat-pill" data-plat="forums"><span class="pemoji">🌐</span> Forums</div>
+    <div class="plat-pill" data-plat="email"><span class="pemoji">✉️</span> Email</div>
+    <div class="plat-pill" data-plat="linkedin"><span class="pemoji">🔗</span> LinkedIn</div>
+  </div>
+  <div class="platform-score reveal" id="platScore">
+    <h4>👆 Select your platforms above</h4>
+    <p>We'll show you what kind of community stack makes sense for your brand.</p>
+  </div>
+</section>
+
+<!-- WINS -->
+<section class="wins" id="wins">
+  <div class="wins-header reveal">
+    <span class="section-label">Early Wins</span>
+    <h2>Real brands. Real momentum.</h2>
+    <p>We're early and building fast. Here's what we've already made happen.</p>
+  </div>
+  <div class="wins-grid">
+    <div class="win-card reveal d1">
+      <div class="win-brand-tag">D2C Lifestyle Brand</div>
+      <p class="win-quote">"We went from posting into the void to having 400 people actively talking about our brand every single week."</p>
+      <div class="win-pill">🔥 400-member WhatsApp in 6 weeks</div>
+    </div>
+    <div class="win-card reveal d2">
+      <div class="win-brand-tag">Early-Stage Skincare Brand</div>
+      <p class="win-quote">"The ambassador programme Hardlaunch built brought in more word-of-mouth than 3 months of ads combined."</p>
+      <div class="win-pill">📣 60% weekly engagement rate</div>
+    </div>
+    <div class="win-card reveal d3">
+      <div class="win-brand-tag">Founder-Led Brand</div>
+      <p class="win-quote">"We finally have a community, not just a following. The difference in how customers talk about us is night and day."</p>
+      <div class="win-pill">🚀 Launched in under 3 weeks</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why" id="why">
+  <div class="why-inner">
+    <div class="why-left reveal">
+      <span class="section-label">Why Hardlaunch</span>
+      <h2>Not an agency.<br>Your <em>community partner.</em></h2>
+      <p>Most agencies chase vanity metrics. We build loyalty, retention, and word-of-mouth — the stuff that actually scales a D2C brand.</p>
+    </div>
+    <div class="why-items reveal d2">
+      <div class="why-item">
+        <div class="why-icon">🎯</div>
+        <div>
+          <h4>Custom strategy, always</h4>
+          <p>No templates. Every playbook built around your brand's positioning and audience behaviour.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">🌐</div>
+        <div>
+          <h4>Platform-agnostic</h4>
+          <p>We go where your people are. Not where it's trendy.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">⚡</div>
+        <div>
+          <h4>Sprint or retainer</h4>
+          <p>One-time strategy overhaul or long-term embedded partner — your call.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-icon">📊</div>
+        <div>
+          <h4>Quality signals only</h4>
+          <p>We track engagement quality, not follower count. Monthly reports that tell you what's actually moving the needle.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY VIBE GAME -->
+<section class="game-section" id="game">
+  <div class="game-wrap">
+    <span class="section-label">🃏 Quick game</span>
+    <h2>Is This Your Brand Vibe?</h2>
+    <p>We'll show you a community challenge. Pick whether it fits your brand or not. See how self-aware you are.</p>
+    <div class="match-game" id="matchGame">
+      <div class="match-q" id="matchQ">Loading challenge...</div>
+      <div class="match-items" id="matchItems"></div>
+      <div class="match-feedback">
+        <div class="match-msg" id="matchMsg"></div>
+      </div>
+      <div class="match-score-row" id="matchScore"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <h2>STOP<br>RENTING<br><span class="grad-text">ATTENTION.</span></h2>
+  <p>Your next 1,000 loyal customers already exist. They just don't belong to anything yet.</p>
+
+  <div class="cta-card">
+    <h3>Book your discovery call</h3>
+    <p>30 minutes. We'll come prepared with ideas specific to your brand. Zero fluff.</p>
+    <div class="cta-perks">
+      <div class="cta-perk"><div class="cta-perk-dot">✓</div> We research your brand before the call</div>
+      <div class="cta-perk"><div class="cta-perk-dot">✓</div> No pitch decks. Just real talk.</div>
+      <div class="cta-perk"><div class="cta-perk-dot">✓</div> Walk away with at least one idea you can use</div>
+    </div>
+    <a href="https://cal.com" target="_blank" class="btn-grad" style="width:100%;text-align:center;display:block;padding:16px;">Book the Call →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">HARDLAUNCH</div>
+      <div class="footer-tag">Community as a Service for D2C brands</div>
+    </div>
+    <div class="footer-links">
+      <a href="#services">Services</a>
+      <a href="#how">Process</a>
+      <a href="#wins">Wins</a>
+      <a href="#contact">Book a Call</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2025 Hardlaunch. All rights reserved.</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`; });
+function animRing(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.quiz-opt,.plat-pill,.why-item,.win-card,.s-card,.match-chip,.step-num').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+
+// ── PARTICLES ──
+const pWrap = document.getElementById('particles');
+const pColors = ['rgba(255,107,0,0.5)','rgba(255,0,128,0.5)','rgba(255,180,210,0.6)','rgba(255,200,150,0.5)'];
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const sz=Math.random()*10+4;
+  p.style.cssText=`width:${sz}px;height:${sz}px;background:${pColors[i%4]};left:${Math.random()*100}%;animation-duration:${12+Math.random()*18}s;animation-delay:${Math.random()*12}s;`;
+  pWrap.appendChild(p);
+}
+
+// ── SCROLL REVEAL ──
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+// ── QUIZ ──
+const questions = [
+  {
+    q:"How does your brand currently connect with customers?",
+    opts:[
+      {e:"📱",t:"Mostly DMs and comments"},
+      {e:"📧",t:"Email newsletters"},
+      {e:"📦",t:"Product unboxing moments"},
+      {e:"🙈",t:"We don't, really"}
+    ]
+  },
+  {
+    q:"What does your ideal loyal customer look like?",
+    opts:[
+      {e:"📸",t:"Shares our stuff unprompted"},
+      {e:"🔁",t:"Buys again and again"},
+      {e:"🗣️",t:"Refers their friends"},
+      {e:"🧠",t:"Gives us feedback that actually helps"}
+    ]
+  },
+  {
+    q:"Where does your audience spend time online?",
+    opts:[
+      {e:"💬",t:"WhatsApp / Telegram groups"},
+      {e:"🎮",t:"Discord servers"},
+      {e:"📸",t:"Instagram Reels & Stories"},
+      {e:"🌐",t:"Reddit / Niche forums"}
+    ]
+  },
+  {
+    q:"What's your biggest growth blocker right now?",
+    opts:[
+      {e:"💸",t:"CAC is too high"},
+      {e:"👻",t:"Low retention & repeat purchases"},
+      {e:"📣",t:"Word of mouth is non-existent"},
+      {e:"🧩",t:"No real brand identity / loyalty"}
+    ]
+  }
+];
+
+const communityTypes = [
+  {emoji:"🔥",type:"THE CULT BRAND",desc:"Your customers aren't buyers — they're believers. You need a tight, exclusive inner circle: a WhatsApp or Discord community with rituals, early access drops, and members who feel like insiders. Think Gymshark athlete community energy.",score:92},
+  {emoji:"🌱",type:"THE GROWTH LOOP",desc:"You have a solid product but haven't activated word-of-mouth yet. An ambassador programme + referral community will unlock compounding organic growth. Your community is a distribution machine waiting to be built.",score:78},
+  {emoji:"🎙️",type:"THE FEEDBACK FLYWHEEL",desc:"Your best customers want to help you build. A structured feedback community — private forums, beta tester groups — gives you product intel AND turns customers into co-creators who are emotionally invested in your success.",score:85},
+  {emoji:"🏆",type:"THE LOYALTY LOOP",desc:"Retention is your superpower. A tiered loyalty community with exclusive content, early drops, and recognition mechanics will make your best customers feel seen — and make them buy more, more often.",score:88}
+];
+
+let qIdx=0, answers=[];
+const qEl=document.getElementById('quizQ');
+const optsEl=document.getElementById('quizOpts');
+const progressEl=document.getElementById('quizProgress');
+const resultEl=document.getElementById('quizResult');
+const quizCard=document.getElementById('quizCard');
+
+function renderProgress(){
+  progressEl.innerHTML='';
+  questions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='qp-dot'+(i<qIdx?' done':i===qIdx?' active':'');
+    progressEl.appendChild(d);
+  });
+}
+
+function renderQuestion(){
+  if(qIdx>=questions.length){ showResult(); return; }
+  const q=questions[qIdx];
+  renderProgress();
+  qEl.textContent=q.q;
+  optsEl.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='quiz-opt';
+    b.innerHTML=`<span class="opt-emoji">${opt.e}</span>${opt.t}`;
+    b.onclick=()=>{
+      document.querySelectorAll('.quiz-opt').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      answers.push(i);
+      setTimeout(()=>{ qIdx++; renderQuestion(); },400);
+    };
+    optsEl.appendChild(b);
+  });
+}
+
+function showResult(){
+  qEl.style.display='none';
+  optsEl.style.display='none';
+  progressEl.style.display='none';
+  const idx = Math.floor(Math.random()*communityTypes.length);
+  const ct = communityTypes[idx];
+  document.getElementById('resultEmoji').textContent=ct.emoji;
+  document.getElementById('resultType').textContent=ct.type;
+  document.getElementById('resultDesc').textContent=ct.desc;
+  document.getElementById('scoreLabel').textContent=`Community readiness score: ${ct.score}/100`;
+  resultEl.classList.add('show');
+  setTimeout(()=>{ document.getElementById('scoreFill').style.width=ct.score+'%'; },400);
+}
+
+renderQuestion();
+
+// ── ANIMATED COUNTERS ──
+const counterObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;
+    const target=+el.dataset.target;
+    let start=0; const dur=1800;
+    const step=ts=>{
+      if(!start) start=ts;
+      const p=Math.min((ts-start)/dur,1);
+      const ease=1-Math.pow(1-p,4);
+      el.textContent=Math.floor(ease*target)+(target>=100?'':target===68?'%':target===3?'':'');
+      if(target===4800 && p<1) el.textContent=Math.floor(ease*target).toLocaleString();
+      if(target===68) el.textContent=Math.floor(ease*target)+'%';
+      if(p<1) requestAnimationFrame(step);
+      else el.textContent = target===4800?'4,800+':target===68?'68%':target===3?'3':target+'';
+    };
+    requestAnimationFrame(step);
+    counterObs.unobserve(el);
+  });
+},{threshold:0.5});
+document.querySelectorAll('.counter-num').forEach(el=>counterObs.observe(el));
+
+// ── LIVE COUNT FLICKER ──
+setInterval(()=>{
+  const el=document.getElementById('liveCount');
+  if(el){ const base=147; el.textContent=base+Math.floor(Math.random()*20)-10; }
+},3200);
+
+// ── PLATFORM RECOMMENDER ──
+const platMsgs = {
+  0: {h:"👆 Select your platforms above", p:"We'll show you what kind of community stack makes sense for your brand."},
+  1: {h:"Good start!", p:"Single-platform communities can work — but you'll want at least one more for redundancy and reach."},
+  2: {h:"Solid two-channel stack 🎯", p:"A primary + secondary platform is the sweet spot. We can build a bridge between them so members flow naturally."},
+  3: {h:"Multi-platform energy ⚡", p:"Smart. You're covering awareness, intimacy, and depth. We'll help you keep the experience coherent across all three."},
+  4: {h:"Full-stack community 🔥", p:"You're thinking big. 4+ platforms need a strong content OS and moderation system — we've built this before."},
+  5: {h:"Ambitious. We love it 🚀", p:"5 platforms = serious community infrastructure. Let's talk about a phased rollout so nothing gets neglected."},
+  6: {h:"The whole ecosystem 🌐", p:"You're going all-in. We'll help you build a community OS that keeps all channels alive and connected."},
+  7: {h:"Maximum coverage 🏆", p:"Every channel active. This is enterprise-level community strategy. We're in."},
+};
+document.querySelectorAll('.plat-pill').forEach(pill=>{
+  pill.addEventListener('click',()=>{
+    pill.classList.toggle('on');
+    const count=document.querySelectorAll('.plat-pill.on').length;
+    const msg=platMsgs[count]||platMsgs[7];
+    const score=document.getElementById('platScore');
+    score.innerHTML=`<h4>${msg.h}</h4><p>${msg.p}</p>`;
+  });
+});
+
+// ── TILT CARDS ──
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5;
+    const y=(e.clientY-r.top)/r.height-0.5;
+    card.style.transform=`perspective(600px) rotateY(${x*12}deg) rotateX(${-y*12}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+});
+
+// ── VIBE MATCH GAME ──
+const challenges = [
+  {q:"Your brand does a 'Customer of the Month' spotlight in the community.",wrong:["Cringe, too corporate","Too much pressure"],right:["Love it — recognition matters","This builds loyalty fast"],msg:"✅ Yes! Recognition rituals are community gold."},
+  {q:"You drop a WhatsApp voice note from the founder every Sunday.",wrong:["Too personal / oversharing","Unprofessional"],right:["Builds intimacy fast","This is exactly what loyalty looks like"],msg:"🎙️ Founder voice = trust accelerator."},
+  {q:"Your 100 most loyal customers get a private group before anyone else.",wrong:["Too exclusive, feels elitist","Small group = small impact"],right:["Yes — exclusivity = belonging","This is how you create superfans"],msg:"🔥 Exclusivity is the point. Belonging beats scale."},
+  {q:"Community members vote on your next product colour.",wrong:["Too much work to manage","Risky — what if they're wrong?"],right:["Brilliant co-creation moment","This is how you build ownership"],msg:"🗳️ Co-creation = emotional investment. They'll buy what they built."},
+  {q:"You run a weekly meme challenge in your community.",wrong:["Too casual for our brand","Not relevant to what we sell"],right:["Culture-building 101","This is how communities stay alive"],msg:"😂 Rituals create habit. Habit creates community."},
+];
+let gameIdx=0, gameScore=0;
+const hearts=['❤️','❤️','❤️','❤️','❤️'];
+function renderGame(){
+  if(gameIdx>=challenges.length){
+    document.getElementById('matchQ').textContent=`Game over! You scored ${gameScore}/5. You clearly get community.`;
+    document.getElementById('matchItems').innerHTML='';
+    document.getElementById('matchMsg').textContent='';
+    return;
+  }
+  const c=challenges[gameIdx];
+  document.getElementById('matchQ').textContent=c.q;
+  const items=document.getElementById('matchItems');
+  items.innerHTML='';
+  const all=[...c.wrong,...c.right].sort(()=>Math.random()-0.5);
+  all.forEach(opt=>{
+    const chip=document.createElement('div');
+    chip.className='match-chip';
+    chip.textContent=opt;
+    chip.onclick=()=>{
+      const isRight=c.right.includes(opt);
+      chip.classList.add(isRight?'correct':'wrong');
+      document.querySelectorAll('.match-chip').forEach(x=>x.onclick=null);
+      const msg=document.getElementById('matchMsg');
+      msg.textContent=isRight?c.msg:'❌ Think again — community is about belonging, not perfection.';
+      msg.classList.add('show');
+      if(isRight){ gameScore++; hearts[gameIdx]='💖'; }
+      else hearts[gameIdx]='🩶';
+      updateHearts();
+      gameIdx++;
+      setTimeout(()=>{ msg.classList.remove('show'); renderGame(); },1600);
+    };
+    items.appendChild(chip);
+  });
+}
+function updateHearts(){
+  const sc=document.getElementById('matchScore');
+  sc.innerHTML=hearts.slice(0,challenges.length).map(h=>`<span class="score-heart on">${h}</span>`).join('');
+}
+// Init hearts
+document.getElementById('matchScore').innerHTML=hearts.slice(0,challenges.length).map(h=>`<span class="score-heart">🤍</span>`).join('');
+renderGame();
+
+// ── STEP NUM HOVER ──
+document.querySelectorAll('.step-num').forEach(s=>{
+  s.addEventListener('click',()=>{ s.classList.toggle('active'); });
+});
+</script>
+</body>
+</html>
